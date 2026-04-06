@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --color-yt-bg: #0f0f0f;
+  --color-yt-card: #272727;
+  --color-yt-hover: #3a3a3a;
+  --color-yt-red: #ff0000;
+  --color-yt-red-hover: #cc0000;
+  --color-yt-text: #f1f1f1;
+  --color-yt-text-secondary: #aaaaaa;
+  --color-yt-border: #3a3a3a;
+  --color-yt-input: #121212;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-yt-bg);
+  color: var(--color-yt-text);
+  font-family: 'Roboto', 'Arial', sans-serif;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Hide scrollbar for category tabs */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom range input for volume slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: #3a3a3a;
+  border-radius: 2px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f1f1f1;
+  margin-top: -4px;
+  cursor: pointer;
+}
