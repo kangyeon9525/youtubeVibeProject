@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
+import { uploadToCloudinary, getVideoThumbnails } from '../utils/cloudinary';
 
 const CATEGORIES = ['음악', '게임', '교육', '엔터테인먼트', '스포츠', '기타'];
 
@@ -56,7 +57,7 @@ const UploadPage = () => {
     return true;
   };
 
-  // Upload file only (no DB save)
+  // Upload file directly to Cloudinary (bypasses server 4.5MB limit)
   const uploadFile = useCallback(async (selectedFile) => {
     setFile(selectedFile);
     setTitle(selectedFile.name.replace(/\.[^/.]+$/, ''));
@@ -64,23 +65,23 @@ const UploadPage = () => {
     setStep('uploading');
     setProgress(0);
 
-    const formData = new FormData();
-    formData.append('video', selectedFile);
-
     try {
-      const res = await api.post('/videos/prepare', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-        onUploadProgress: (e) => {
-          setProgress(Math.round((e.loaded * 100) / e.total));
-        },
-      });
+      const data = await uploadToCloudinary(selectedFile, 'video', setProgress);
 
-      setPreparedData(res.data);
+      const thumbnails = getVideoThumbnails(data.public_id);
+
+      setPreparedData({
+        filename: data.public_id,
+        videoUrl: data.secure_url,
+        thumbnails,
+        duration: data.duration || 0,
+        fileSize: data.bytes || selectedFile.size,
+      });
       setSelectedThumbnail(0);
       setStep('details');
       toast.success('파일 업로드 완료! 세부 정보를 입력하고 게시하세요.');
     } catch (err) {
-      toast.error(err.response?.data?.message || '업로드에 실패했습니다.');
+      toast.error('업로드에 실패했습니다.');
       setStep('select');
       setFile(null);
     }
@@ -111,23 +112,23 @@ const UploadPage = () => {
     setReuploading(true);
     setReuploadProgress(0);
 
-    const formData = new FormData();
-    formData.append('video', newFile);
-
     try {
-      const res = await api.post('/videos/prepare', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-        onUploadProgress: (e) => {
-          setReuploadProgress(Math.round((e.loaded * 100) / e.total));
-        },
-      });
+      const data = await uploadToCloudinary(newFile, 'video', setReuploadProgress);
+
+      const thumbnails = getVideoThumbnails(data.public_id);
 
       setFile(newFile);
-      setPreparedData(res.data);
+      setPreparedData({
+        filename: data.public_id,
+        videoUrl: data.secure_url,
+        thumbnails,
+        duration: data.duration || 0,
+        fileSize: data.bytes || newFile.size,
+      });
       setSelectedThumbnail(0);
       toast.success('영상이 교체되었습니다. 썸네일을 다시 선택하세요.');
     } catch (err) {
-      toast.error(err.response?.data?.message || '재업로드에 실패했습니다.');
+      toast.error('재업로드에 실패했습니다.');
     } finally {
       setReuploading(false);
       if (reuploadInputRef.current) reuploadInputRef.current.value = '';

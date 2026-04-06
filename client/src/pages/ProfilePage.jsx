@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../api/axios';
+import { uploadToCloudinary } from '../utils/cloudinary';
 
 const ProfilePage = () => {
   const { user, updateUser } = useAuth();
@@ -37,17 +38,16 @@ const ProfilePage = () => {
     }
 
     setUploadingImage(true);
-    const formData = new FormData();
-    formData.append('profileImage', file);
 
     try {
-      const res = await api.put('/auth/profile/image', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      // Upload directly to Cloudinary
+      const data = await uploadToCloudinary(file, 'image');
+      // Save Cloudinary URL to profile
+      const res = await api.put('/auth/profile', { profileImage: data.secure_url });
       updateUser(res.data);
       toast.success('프로필 이미지가 변경되었습니다.');
     } catch (err) {
-      toast.error(err.response?.data?.message || '이미지 업로드에 실패했습니다.');
+      toast.error('이미지 업로드에 실패했습니다.');
     } finally {
       setUploadingImage(false);
     }
